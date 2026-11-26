@@ -56,6 +56,9 @@ MMe Core updates itself from GitHub:
 
 ## Changelog
 
+### 1.1.3
+- Fix: `open_basedir restriction in effect` warnings on servers with restricted PHP paths (such as Plesk or cPanel) when checking WordOps/EasyEngine Nginx configuration paths or CLI binaries.
+
 ### 1.1.2
 - Fix: admin pages could look broken after an update (navigation, status box and Cache Warmer unstyled) because the browser or Cloudflare kept a half-written `admin.css`. Plugin CSS/JS now carry the file modification time in `?ver=`, so every changed file gets a new URL.
 - Cache Warmer: when the site has no page cache, the page now says so and shows the WordOps command to turn FastCGI cache on, instead of only "No page cache header found".

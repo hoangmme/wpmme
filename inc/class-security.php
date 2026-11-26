@@ -199,6 +199,35 @@ class WPMME_Security {
     }
 
     /**
+     * Check if a path is accessible under open_basedir restrictions.
+     *
+     * @param string $path
+     * @return bool
+     */
+    private static function is_path_accessible($path) {
+        $open_basedir = ini_get('open_basedir');
+        if (empty($open_basedir)) {
+            return true;
+        }
+
+        $allowed_dirs = explode(PATH_SEPARATOR, $open_basedir);
+        $check_path = rtrim(str_replace('\\', '/', $path), '/');
+
+        foreach ($allowed_dirs as $allowed) {
+            $allowed = trim($allowed);
+            if ($allowed === '') {
+                continue;
+            }
+            $allowed = rtrim(str_replace('\\', '/', $allowed), '/');
+            if ($allowed === '' || $check_path === $allowed || strpos($check_path, $allowed . '/') === 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Detect if the server is Nginx.
      */
     public static function is_nginx() {
@@ -208,7 +237,13 @@ class WPMME_Security {
             return true;
         }
         // WordOps and EasyEngine always use Nginx
-        if (defined('RT_WP_NGINX_HELPER_CACHE_PATH') || file_exists('/usr/local/bin/wo') || file_exists('/usr/local/bin/ee')) {
+        if (defined('RT_WP_NGINX_HELPER_CACHE_PATH')) {
+            return true;
+        }
+        if (self::is_path_accessible('/usr/local/bin/wo') && @file_exists('/usr/local/bin/wo')) {
+            return true;
+        }
+        if (self::is_path_accessible('/usr/local/bin/ee') && @file_exists('/usr/local/bin/ee')) {
             return true;
         }
         // Check for global $is_nginx set by WordPress
@@ -226,13 +261,13 @@ class WPMME_Security {
 
         // WordOps path
         $wo_path = '/var/www/' . $domain . '/conf/nginx/';
-        if (is_dir($wo_path) && is_writable($wo_path)) {
+        if (self::is_path_accessible($wo_path) && @is_dir($wo_path) && @is_writable($wo_path)) {
             return $wo_path . 'wpmme-security.conf';
         }
 
         // EasyEngine v4 path
         $ee_path = '/opt/easyengine/sites/' . $domain . '/config/nginx/custom/';
-        if (is_dir($ee_path) && is_writable($ee_path)) {
+        if (self::is_path_accessible($ee_path) && @is_dir($ee_path) && @is_writable($ee_path)) {
             return $ee_path . 'wpmme-security.conf';
         }
 
