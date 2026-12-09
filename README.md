@@ -56,6 +56,9 @@ MMe Core updates itself from GitHub:
 
 ## Changelog
 
+### 1.1.4
+- Fix (Security): **Custom Login URL** no longer leaks the hidden login slug when bots probe `/login`, `/dashboard`, or `/admin` (removed WordPress core `wp_redirect_admin_locations` hook on `template_redirect`), `/wp-register.php` or single-site `/wp-signup.php`, or unauthenticated `/wp-login.php` query bypasses (`?interim-login=1`, `?action=logout`, `?action=rp`/`resetpass`). Also filters `network_site_url` for login schemes so password reset links use the custom slug.
+
 ### 1.1.3
 - Fix: `open_basedir restriction in effect` warnings on servers with restricted PHP paths (such as Plesk or cPanel) when checking WordOps/EasyEngine Nginx configuration paths or CLI binaries.
 

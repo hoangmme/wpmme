@@ -56,11 +56,21 @@ class WPMME_Login {
 
     private function custom_login_slug() {
         $slug = sanitize_title($this->options['login_slug_value']);
+        if (empty($slug)) {
+            return;
+        }
+
+        // Disable WordPress core redirects for /login, /dashboard, /admin so they return 404
+        // instead of redirecting via wp_login_url() and leaking the hidden login slug.
+        remove_action('template_redirect', 'wp_redirect_admin_locations', 1000);
 
         // 1. Intercept the custom slug and load wp-login.php directly (No rewrite rules needed)
         add_action('init', function () use ($slug) {
+            if (empty($_SERVER['REQUEST_URI'])) {
+                return;
+            }
             $request_path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-            $request_path = trim(str_replace(home_url('', 'relative'), '', $request_path), '/');
+            $request_path = trim(str_replace(home_url('', 'relative'), '', (string) $request_path), '/');
 
             if ($request_path === $slug) {
                 global $pagenow, $error, $user_login, $action, $errors, $interim_login, $customize_login, $redirect_to, $secure_cookie, $reauth, $message, $wp_error;
@@ -75,25 +85,40 @@ class WPMME_Login {
             }
         }, 1);
 
-        // 2. Block direct wp-login.php access and prevent /wp-admin/ from leaking the slug
+        // 2. Block direct wp-login.php / wp-register.php / wp-signup.php access and prevent /wp-admin/ from leaking the slug
         add_action('init', function () {
-            $request_path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-            $is_wp_login = (strpos($request_path, 'wp-login.php') !== false);
+            if (empty($_SERVER['REQUEST_URI'])) {
+                return;
+            }
+            $request_path   = rawurldecode((string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
+            $is_wp_login    = (stripos($request_path, 'wp-login.php') !== false);
+            $is_wp_register = (stripos($request_path, 'wp-register.php') !== false);
+            $is_wp_signup   = (!is_multisite() && stripos($request_path, 'wp-signup.php') !== false);
+
+            // Prevent wp-register.php and single-site wp-signup.php from redirecting to wp_registration_url() (which leaks the hidden slug)
+            if (($is_wp_register || $is_wp_signup) && !is_admin()) {
+                wp_safe_redirect(home_url('/404'));
+                exit;
+            }
 
             if ($is_wp_login && !defined('WPMME_LEGIT_LOGIN') && !is_admin()) {
-                // Allow specific safe actions that WordPress needs (logout, confirm, postpass)
+                // Allow only specific safe actions that cannot leak the hidden login slug to unauthenticated visitors
                 $action = isset($_GET['action']) ? $_GET['action'] : '';
-                if (in_array($action, array('logout', 'confirmaction', 'postpass'))) {
+
+                // Logged-in users hitting a hardcoded logout link
+                if ($action === 'logout' && is_user_logged_in()) {
                     return;
                 }
-                
-                // Allow resetpass/rp only if password reset is not disabled
-                $options = wpmme_get_options();
-                if (empty($options['disable_password_reset']) && in_array($action, array('resetpass', 'rp'))) {
+
+                // Privacy confirmation links carrying the required confirmation tokens
+                if ($action === 'confirmaction' && !empty($_GET['request_id']) && !empty($_GET['confirm_key'])) {
                     return;
                 }
-                
-                if (isset($_GET['interim-login'])) return;
+
+                // Password-protected post submissions (POST only)
+                if ($action === 'postpass' && isset($_SERVER['REQUEST_METHOD']) && 'POST' === $_SERVER['REQUEST_METHOD'] && isset($_POST['post_password'])) {
+                    return;
+                }
 
                 // Block access - redirect to a non-existent URL to naturally trigger the theme's 404 page
                 wp_safe_redirect(home_url('/404'));
@@ -144,12 +169,14 @@ class WPMME_Login {
             return home_url('/' . $slug . '/?action=lostpassword');
         });
 
-        add_filter('site_url', function ($url, $path, $scheme) use ($slug) {
+        $filter_login_site_url = function ($url, $path, $scheme) use ($slug) {
             if ($scheme === 'login' || $scheme === 'login_post') {
                 return str_replace('wp-login.php', $slug, $url);
             }
             return $url;
-        }, 10, 3);
+        };
+        add_filter('site_url', $filter_login_site_url, 10, 3);
+        add_filter('network_site_url', $filter_login_site_url, 10, 3);
         
         add_filter('wp_redirect', function($location, $status) use ($slug) {
             if (strpos($location, 'wp-login.php') !== false) {
