@@ -40,6 +40,19 @@ $wpmme_title = 'MMe Core Settings';
             </div>
         </div>
 
+        <div class="wpmme-card">
+            <div class="wpmme-card-header">
+                <div class="wpmme-card-info">
+                    <h3>"Thông tin chính" box</h3>
+                    <p>Adds a <strong>Thông tin chính</strong> button to the classic editor: a framed key-points box with check icons that readers can collapse. Old <em>Tóm tắt nhanh</em> blockquotes are shown the same way; convert them with <code>wp mme key-info</code>.</p>
+                </div>
+                <label class="wpmme-switch">
+                    <input type="checkbox" name="key_info" <?php checked($options['key_info']); ?>>
+                    <span class="wpmme-slider"></span>
+                </label>
+            </div>
+        </div>
+
         <!-- Images Group -->
         <h2 class="wpmme-section-title"><span class="dashicons dashicons-format-image"></span> Images</h2>
 

@@ -3,7 +3,7 @@
  * Plugin Name: MMe Core
  * Plugin URI: https://mme.vn
  * Description: All-in-One Optimization & Security plugin by MMe.
- * Version: 1.1.4 (Build 20261209.1738)
+ * Version: 1.2.0 (Build 20261212.1000)
  * Author: Hoji
  * Author URI: https://mme.vn
  * Text Domain: wpmme
@@ -15,8 +15,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('WPMME_VERSION', '1.1.4');
-define('WPMME_BUILD', '20261209.1738');
+define('WPMME_VERSION', '1.2.0');
+define('WPMME_BUILD', '20261212.1000');
 define('WPMME_DIR', plugin_dir_path(__FILE__));
 define('WPMME_URL', plugin_dir_url(__FILE__));
 define('WPMME_BASENAME', plugin_basename(__FILE__));
@@ -35,6 +35,7 @@ require_once WPMME_DIR . 'inc/class-log.php';
 require_once WPMME_DIR . 'inc/class-settings.php';
 require_once WPMME_DIR . 'inc/class-editor.php';
 require_once WPMME_DIR . 'inc/class-tinymce.php';
+require_once WPMME_DIR . 'inc/class-key-info.php';
 require_once WPMME_DIR . 'inc/class-image-seo.php';
 require_once WPMME_DIR . 'inc/class-security.php';
 require_once WPMME_DIR . 'inc/class-auto-upload.php';
@@ -63,6 +64,9 @@ function wpmme_init() {
     }
     if (!empty($options['tinymce_plugins'])) {
         new WPMME_TinyMCE();
+    }
+    if (!empty($options['key_info'])) {
+        new WPMME_Key_Info();
     }
     if (!empty($options['image_seo'])) {
         new WPMME_Image_SEO();
@@ -164,6 +168,7 @@ function wpmme_get_default_options() {
     return array(
         'classic_editor'       => true,
         'tinymce_plugins'      => true,
+        'key_info'             => true,
         'image_seo'            => false,
         'auto_upload'          => true,
         'imgattr'              => true,

@@ -1,0 +1,42 @@
+/* MMe Core: "Thông tin chính" box inside the classic editor (close to the front end). */
+.mme-key-info {
+    margin: 1.5em 0;
+    padding: 18px 22px;
+    background: #f2f8ff;
+    border-radius: 14px;
+    border-left: 0;
+}
+.mme-key-info .mme-key-info__title {
+    margin: 0 0 6px;
+    padding: 2px 0 2px 14px;
+    border-left: 2px solid #064f9f;
+    color: #064f9f;
+    font-weight: 600;
+    font-size: 1.1em;
+}
+.mme-key-info > ul,
+.mme-key-info > ol {
+    margin: 0;
+    padding: 0 0 0 14px;
+    border-left: 2px solid #064f9f;
+    list-style: none;
+}
+.mme-key-info > ul > li,
+.mme-key-info > ol > li {
+    position: relative;
+    margin: 0;
+    padding: 8px 0 8px 30px;
+}
+.mme-key-info > ul > li + li,
+.mme-key-info > ol > li + li { border-top: 1px solid #dce8f6; }
+.mme-key-info > ul > li::before,
+.mme-key-info > ol > li::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #064f9f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 13px no-repeat;
+}

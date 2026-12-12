@@ -1,0 +1,106 @@
+/* MMe Core: "Thông tin chính" box. Printed inline only on posts that contain one.
+   Colours follow the Elementor global primary colour; override --mki-* per site if needed. */
+.mme-key-info {
+    --mki-accent: var(--e-global-color-primary, #064f9f);
+    --mki-bg: #f2f8ff;
+    --mki-line: #dce8f6;
+    --mki-text: inherit;
+    margin: 1.5em 0;
+    padding: 24px 28px;
+    background: var(--mki-bg);
+    border-radius: 16px;
+    color: var(--mki-text);
+    font-style: normal;
+}
+.mme-key-info__title {
+    position: relative;
+    display: block;
+    padding: 2px 40px 2px 16px;
+    border-left: 2px solid var(--mki-accent);
+    color: var(--mki-accent);
+    font-size: 1.125em;
+    font-weight: 600;
+    line-height: 1.5;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+}
+.mme-key-info__title::-webkit-details-marker { display: none; }
+.mme-key-info__title::marker { content: ""; }
+/* Chevron: points up when open, down when closed */
+.mme-key-info__title::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    width: 9px;
+    height: 9px;
+    border-top: 2px solid currentColor;
+    border-left: 2px solid currentColor;
+    transform: translateY(-25%) rotate(45deg);
+    transition: transform .2s ease;
+}
+.mme-key-info:not([open]) .mme-key-info__title::after {
+    transform: translateY(-75%) rotate(225deg);
+}
+.mme-key-info__title:focus-visible {
+    outline: 2px solid var(--mki-accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+.mme-key-info__body {
+    padding: 8px 0 0 16px;
+    border-left: 2px solid var(--mki-accent);
+}
+.mme-key-info__body > ul,
+.mme-key-info__body > ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.mme-key-info__body > ul > li,
+.mme-key-info__body > ol > li {
+    position: relative;
+    margin: 0;
+    padding: 12px 0 12px 36px;
+    font-style: normal;
+    line-height: 1.6;
+}
+.mme-key-info__body > ul > li + li,
+.mme-key-info__body > ol > li + li {
+    border-top: 1px solid var(--mki-line);
+}
+.mme-key-info__body > ul > li:last-child,
+.mme-key-info__body > ol > li:last-child {
+    padding-bottom: 4px;
+}
+/* Check icon in a filled circle */
+.mme-key-info__body > ul > li::before,
+.mme-key-info__body > ol > li::before {
+    content: "";
+    position: absolute;
+    top: 14px;
+    left: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--mki-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 14px no-repeat;
+}
+.mme-key-info li em,
+.mme-key-info li i { font-style: italic; }
+.mme-key-info li ul,
+.mme-key-info li ol { margin: 6px 0 0; }
+
+@media (max-width: 767px) {
+    .mme-key-info {
+        padding: 18px 16px;
+        border-radius: 12px;
+    }
+    .mme-key-info__title { padding-left: 12px; font-size: 1.0625em; }
+    .mme-key-info__body { padding-left: 12px; }
+    .mme-key-info__body > ul > li,
+    .mme-key-info__body > ol > li { padding-left: 32px; }
+}
+@media print {
+    .mme-key-info__title::after { display: none; }
+}

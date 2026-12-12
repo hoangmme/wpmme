@@ -19,7 +19,7 @@ class WPMME_Settings {
         $options = wpmme_get_options();
 
         $checkbox_fields = array(
-            'classic_editor', 'tinymce_plugins', 'image_seo', 'auto_upload',
+            'classic_editor', 'tinymce_plugins', 'key_info', 'image_seo', 'auto_upload',
             'imgattr', 'rename', 'webp', 'watermark', 'disable_xmlrpc',
             'remove_version', 'disable_rest_users', 'disable_author',
             'disable_comments', 'login_logo', 'login_slug',

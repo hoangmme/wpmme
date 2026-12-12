@@ -166,6 +166,63 @@ if (defined('WP_CLI') && WP_CLI) {
                 WP_CLI::success("Đã cập nhật toàn bộ link ảnh trong Database!");
             }
         }
+
+        /**
+         * Convert old "Tóm tắt nhanh" / "Thông tin chính" blockquotes to the "Thông tin chính" box.
+         *
+         * Only blockquotes that start with **Tóm tắt nhanh:** or **Thông tin chính** followed by a list
+         * are converted. Other blockquotes ("Lưu ý", "Xem thêm"...) stay as they are.
+         * Each changed post keeps a revision, so it can be restored from the post's Revisions screen.
+         *
+         * ## OPTIONS
+         *
+         * [--dry-run]
+         * : List the posts that would change, without saving.
+         *
+         * [--post_type=<types>]
+         * : Comma-separated post types. Default: post.
+         *
+         * ## EXAMPLES
+         *
+         *     wp mme key-info --dry-run
+         *     wp mme key-info
+         *
+         * @subcommand key-info
+         */
+        public function key_info($args, $assoc_args) {
+            global $wpdb;
+            $dry   = !empty($assoc_args['dry-run']);
+            $types = array_filter(array_map('sanitize_key', explode(',', isset($assoc_args['post_type']) ? $assoc_args['post_type'] : 'post')));
+            $in    = implode(',', array_fill(0, count($types), '%s'));
+
+            $ids = $wpdb->get_col($wpdb->prepare(
+                "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ($in) AND post_status IN ('publish','future','draft','pending','private') AND post_content LIKE '%%<blockquote%%'",
+                $types
+            ));
+
+            $changed = 0;
+            foreach ($ids as $id) {
+                $post = get_post($id);
+                $new  = WPMME_Key_Info::convert_legacy($post->post_content);
+                if ($new === $post->post_content) {
+                    continue;
+                }
+                $changed++;
+                $count = substr_count($new, 'class="mme-key-info"') - substr_count($post->post_content, 'class="mme-key-info"');
+                WP_CLI::log(sprintf('%s #%d %s (%d khung)', $dry ? '[dry-run]' : 'Đã chuyển', $id, $post->post_name, $count));
+                if (!$dry) {
+                    // Keep a revision of the old content first.
+                    if (function_exists('wp_save_post_revision')) {
+                        wp_save_post_revision($id);
+                    }
+                    $wpdb->update($wpdb->posts, array('post_content' => $new), array('ID' => $id));
+                    clean_post_cache($id);
+                    do_action('wpmme_key_info_converted', $id);
+                }
+            }
+
+            WP_CLI::success(sprintf('%s %d bài.', $dry ? 'Sẽ chuyển' : 'Đã chuyển', $changed));
+        }
     }
 
     WP_CLI::add_command('mme', 'WPMME_CLI_Command');

@@ -9,6 +9,7 @@ MMe Core is a comprehensive WordPress plugin that combines essential optimizatio
 ### Media & Optimization
 * **Classic Editor**: Restores the classic WordPress editor.
 * **TinyMCE Plugins**: Enhances the classic editor with advanced TinyMCE plugins (Table, SearchReplace, VisualBlocks, etc.).
+* **"Thông tin chính" box**: A **Thông tin chính** button in the classic editor wraps a bullet list in a key-points box (light background, check icons, dividers, collapse arrow). Stored as `<div class="mme-key-info">`, shown as `<details open>` with ~1.5 KB of inline CSS only on posts that use it. Colours follow the Elementor primary colour. Old `> **Tóm tắt nhanh:**` / `> **Thông tin chính**` blockquotes (Markdown/Obsidian) are shown the same way; `wp mme key-info [--dry-run]` converts them in the database (a revision is kept per post).
 * **Optimize Image SEO**: Automatically cleans filenames and sets image Alt Text and Title upon upload.
 * **Auto Rename Images**: Automatically renames uploaded images based on a custom pattern (e.g., `{domain}-{date}-{random}`).
 * **Convert to WebP**: Automatically converts uploaded images (JPEG/PNG) to next-gen WebP format to save space and improve load speed.
@@ -55,6 +56,11 @@ MMe Core updates itself from GitHub:
 3. Push to `main`. Sites see it within a few hours, or right away with **Check for updates**.
 
 ## Changelog
+
+### 1.2.0
+- New: **"Thông tin chính" box** for blog posts. Editor button (works with TinyMCE Advanced), front-end box with check icons, dividers and a collapse/expand arrow (native `<details>`, no JavaScript), mobile layout. Blockquotes that start with **Tóm tắt nhanh:** or **Thông tin chính** followed by a list render as the box too; other blockquotes are untouched.
+- New: WP-CLI `wp mme key-info [--dry-run] [--post_type=post]` converts those old blockquotes to the box and keeps a revision of each post.
+- New: setting **"Thông tin chính" box** under Editor (on by default).
 
 ### 1.1.4
 - Fix (Security): **Custom Login URL** no longer leaks the hidden login slug when bots probe `/login`, `/dashboard`, or `/admin` (removed WordPress core `wp_redirect_admin_locations` hook on `template_redirect`), `/wp-register.php` or single-site `/wp-signup.php`, or unauthenticated `/wp-login.php` query bypasses (`?interim-login=1`, `?action=logout`, `?action=rp`/`resetpass`). Also filters `network_site_url` for login schemes so password reset links use the custom slug.
